@@ -2,7 +2,11 @@
 
 A race dashboard driven by live UDP telemetry from the **F1 23** game, written in C: F1-style shift lights, flag warnings, gear, speed, DRS and lap times.
 
-**Status:** the PC version works: it receives the game's telemetry and shows the LED bar and dashboard in the terminal. **Next:** port it to an **ESP32** with a real WS2812B LED strip and an OLED display.
+**Status:** the PC version works and is tested with the real game: it receives the game's telemetry and shows the LED bar and dashboard in the terminal. **Next:** port it to an **ESP32** with a real WS2812B LED strip and an OLED display.
+
+![F1 23 running next to the terminal dashboard: the LED bar matches the rev lights on the in-game steering wheel](docs/screenshot.png)
+
+The terminal version of the same dashboard:
 
 ```
 F1 Telemetry Dash - PC preview    (UDP port 20777, Ctrl+C to quit)

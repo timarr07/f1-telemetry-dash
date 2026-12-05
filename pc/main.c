@@ -96,11 +96,14 @@ static void draw(const DashState *s, int port, DWORD now, DWORD last_packet_at)
     int i;
 
     /* The "waiting" and "data" screens have different lines. When we switch
-       between them, wipe the whole screen once so nothing old stays behind. */
+       between them, erase everything once so nothing old stays behind.
+       We use "cursor home + erase below" (ESC[H ESC[J) rather than "clear
+       screen" (ESC[2J): some terminals, like the one in VS Code, scroll the
+       old text up on ESC[2J instead of erasing it. */
     static int was_waiting = -1;
     int waiting = !s->has_telemetry || now - last_packet_at > NO_DATA_WARN_MS;
     if (waiting != was_waiting) {
-        printf(ESC "2J");
+        printf(ESC "H" ESC "J");
         was_waiting = waiting;
     }
 
