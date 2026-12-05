@@ -28,6 +28,9 @@
 #define ESC          "\x1b["
 #define RESET        ESC "0m"
 #define CLEAR_LINE   ESC "K"
+/* End a line and wipe whatever an earlier screen left on the line, even on
+   empty lines, so no old text stays behind when the layout changes. */
+#define NL           CLEAR_LINE "\n"
 
 static HANDLE console;
 
@@ -92,20 +95,29 @@ static void draw(const DashState *s, int port, DWORD now, DWORD last_packet_at)
     char current[16], last[16];
     int i;
 
+    /* The "waiting" and "data" screens have different lines. When we switch
+       between them, wipe the whole screen once so nothing old stays behind. */
+    static int was_waiting = -1;
+    int waiting = !s->has_telemetry || now - last_packet_at > NO_DATA_WARN_MS;
+    if (waiting != was_waiting) {
+        printf(ESC "2J");
+        was_waiting = waiting;
+    }
+
     printf(ESC "H"); /* cursor to top-left, then overwrite line by line */
-    printf("F1 Telemetry Dash - PC preview    (UDP port %d, Ctrl+C to quit)" CLEAR_LINE "\n\n", port);
+    printf("F1 Telemetry Dash - PC preview    (UDP port %d, Ctrl+C to quit)" NL NL, port);
 
     dash_shift_lights(s, now, leds, LED_COUNT);
     printf("   ");
     for (i = 0; i < LED_COUNT; i++) {
         printf("%s\xE2\x97\x8F " RESET, led_ansi(leds[i])); /* U+25CF black circle */
     }
-    printf(CLEAR_LINE "\n\n");
+    printf(NL NL);
 
-    if (!s->has_telemetry || now - last_packet_at > NO_DATA_WARN_MS) {
-        printf("   Waiting for data from the game..." CLEAR_LINE "\n");
-        printf("   In F1 23: Settings > Telemetry Settings > UDP Telemetry: On," CLEAR_LINE "\n");
-        printf("   UDP IP Address: 127.0.0.1 (same laptop), UDP Port: %d, Format: 2023" CLEAR_LINE "\n", port);
+    if (waiting) {
+        printf("   Waiting for data from the game..." NL);
+        printf("   In F1 23: Settings > Telemetry Settings > UDP Telemetry: On," NL);
+        printf("   UDP IP Address: 127.0.0.1 (same laptop), UDP Port: %d, Format: 2023" NL, port);
         printf(ESC "J"); /* clear the rest of the screen */
         fflush(stdout);
         return;
@@ -117,26 +129,28 @@ static void draw(const DashState *s, int port, DWORD now, DWORD last_packet_at)
     } else {
         printf("               ");
     }
-    printf("   SPEED %3u km/h   RPM %5u / %u" CLEAR_LINE "\n\n", s->speed_kmh, s->rpm, s->max_rpm);
+    printf("   SPEED %3u km/h   RPM %5u / %u   REV LIGHTS %3u%%" NL NL,
+           s->speed_kmh, s->rpm, s->max_rpm, s->rev_lights_percent);
 
     printf("   THROTTLE ");
     print_bar(s->throttle, 20);
     printf(" %3d%%    BRAKE ", (int)(s->throttle * 100 + 0.5f));
     print_bar(s->brake, 20);
-    printf(" %3d%%" CLEAR_LINE "\n\n", (int)(s->brake * 100 + 0.5f));
+    printf(" %3d%%" NL NL, (int)(s->brake * 100 + 0.5f));
 
-    printf("   DRS   %s      FLAG  %s" CLEAR_LINE "\n\n",
+    printf("   DRS   %s      FLAG  %s" NL NL,
            s->drs_open ? ESC "92mOPEN" RESET
                        : (s->drs_allowed ? ESC "93mAVAILABLE" RESET : "-"),
            flag_name(s->fia_flag));
 
     dash_format_lap_time(s->current_lap_ms, current, sizeof(current));
     dash_format_lap_time(s->last_lap_ms, last, sizeof(last));
-    printf("   LAP %u   P%u   current %s%s   last %s" CLEAR_LINE "\n\n",
+    printf("   LAP %u   P%u   current %s%s   last %s" NL NL,
            s->lap_number, s->position, current,
            s->lap_invalid ? ESC "91m (invalid)" RESET : "", last);
 
-    printf(ESC "90m   packets used %lu, ignored %lu" RESET CLEAR_LINE "\n",
+    /* The game also sends motion, session, event... packets we do not need. */
+    printf(ESC "90m   packets used %lu, other types skipped %lu" RESET NL,
            (unsigned long)s->packets_received, (unsigned long)s->packets_ignored);
     printf(ESC "J");
     fflush(stdout);
