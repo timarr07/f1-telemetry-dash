@@ -2,7 +2,9 @@
 
 A race dashboard driven by live UDP telemetry from the **F1 23** game, written in C: F1-style shift lights, flag warnings, gear, speed, DRS and lap times.
 
-**Status:** the PC version works and is tested with the real game. The **ESP32** version (WS2812B LED strip + SSD1306 OLED) runs in the [Wokwi](https://wokwi.com) simulator; real hardware is next.
+**Status:** the PC version works and is tested with the real game. The **ESP32** version (WS2812B LED strip + SSD1306 OLED) runs in the Wokwi simulator; real hardware is next.
+
+**[▶ Try the ESP32 version in your browser (Wokwi)](https://wokwi.com/projects/482656813308123137)** - no hardware or install needed, just press Play.
 
 ![F1 23 running next to the terminal dashboard: the LED bar matches the rev lights on the in-game steering wheel](docs/screenshot.png)
 
@@ -88,7 +90,7 @@ Set `DEMO_MODE` at the top of the sketch:
 - `1` (default): a simulated car runs on the ESP32 itself and its packets go through the real parser. Use this in Wokwi, which cannot receive UDP from your PC.
 - `0`: joins your Wi-Fi (fill in `WIFI_SSID` and `WIFI_PASSWORD`) and listens for the game on port 20777. The serial monitor and the OLED show the IP address to enter in the game's telemetry settings.
 
-**Try it in Wokwi:** create a new ESP32 project at [wokwi.com](https://wokwi.com), replace `sketch.ino` and `diagram.json` with the ones in `esp32/`, add `libraries.txt`, add `dash.h`, `dash.c`, `sim.h`, `sim.c` and `f1_packets.h` from `src/` as new files, then press Play. The LEDs light up once the simulated car passes 10500 rpm.
+**Try it in Wokwi:** open the [ready-made project](https://wokwi.com/projects/482656813308123137) and press Play. To set it up yourself instead, create a new ESP32 project at [wokwi.com](https://wokwi.com), replace `sketch.ino` and `diagram.json` with the ones in `esp32/`, add `libraries.txt`, add `dash.h`, `dash.c`, `sim.h`, `sim.c` and `f1_packets.h` from `src/` as new files, then press Play. The LEDs light up once the simulated car passes 10500 rpm.
 
 ## Project structure
 
