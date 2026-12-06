@@ -1,0 +1,4 @@
+# Arduino libraries for the Wokwi simulator (one per line).
+Adafruit NeoPixel
+Adafruit SSD1306
+Adafruit GFX Library

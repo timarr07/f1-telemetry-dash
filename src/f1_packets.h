@@ -155,6 +155,11 @@ typedef struct {
 
 #pragma pack(pop)
 
+/* C11 spells it _Static_assert, C++ spells it static_assert. */
+#ifdef __cplusplus
+#define _Static_assert static_assert
+#endif
+
 /* Sizes from the official spec. A mismatch means a field above is wrong. */
 _Static_assert(sizeof(PacketHeader) == 29, "PacketHeader must be 29 bytes");
 _Static_assert(sizeof(CarTelemetryData) == 60, "CarTelemetryData must be 60 bytes");

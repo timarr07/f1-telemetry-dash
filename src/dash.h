@@ -11,6 +11,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* The Arduino sketch on the ESP32 is C++; this tells the C++ compiler that
+   these functions are compiled as C, so the names link up. */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Everything the dashboard shows, for the player's car only. */
 typedef struct {
     int      has_telemetry;       /* 1 once the first telemetry packet arrived */
@@ -60,8 +66,8 @@ void dash_init(DashState *state);
 int dash_handle_packet(DashState *state, const uint8_t *data, size_t length);
 
 /*
- * Fills `leds[0..led_count-1]` for the current state.
- * `now_ms` is any running millisecond clock; it is only used for blinking.
+ * Fills 'leds[0..led_count-1]' for the current state.
+ * 'now_ms' is any running millisecond clock; it is only used for blinking.
  */
 void dash_shift_lights(const DashState *state, uint32_t now_ms,
                        LedColor *leds, int led_count);
@@ -71,5 +77,9 @@ char dash_gear_char(int8_t gear);
 
 /* 83456 ms -> "1:23.456" (buffer needs at least 10 bytes). */
 void dash_format_lap_time(uint32_t ms, char *out, size_t out_size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* DASH_H */

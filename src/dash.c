@@ -19,7 +19,7 @@ void dash_init(DashState *state)
 }
 
 /*
- * Copies car number `index` out of an array that starts `array_offset`
+ * Copies car number 'index' out of an array that starts 'array_offset'
  * bytes into the packet. Using memcpy instead of casting the buffer to a
  * struct pointer matters on microcontrollers: the UDP buffer has no
  * alignment guarantee, and reading a float from an unaligned address can

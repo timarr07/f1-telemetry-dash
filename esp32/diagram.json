@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "author": "timarr07",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 60, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-neopixel-canvas",
+      "id": "leds",
+      "top": -60,
+      "left": -40,
+      "attrs": { "rows": "1", "cols": "16", "pixelate": "circle", "matrixBrightness": "4" }
+    },
+    { "type": "board-ssd1306", "id": "oled", "top": 90, "left": 200, "attrs": { "i2cAddress": "0x3c" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "leds:DIN", "esp:4", "green", [] ],
+    [ "leds:VDD", "esp:5V", "red", [] ],
+    [ "leds:VSS", "esp:GND.1", "black", [] ],
+    [ "oled:SDA", "esp:21", "blue", [] ],
+    [ "oled:SCL", "esp:22", "orange", [] ],
+    [ "oled:VCC", "esp:3V3", "red", [] ],
+    [ "oled:GND", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
